@@ -35,6 +35,8 @@ public class ListaDetalleBu extends ListaCompraDetalle {
         this.lid_orden = det.lid_orden;
         this.lid_backup = det.lid_backup;
         this.lid_numtienbak=det.lid_numtienbak;
+        this.lid_nota=det.lid_nota;
+        this.lid_qrpermitido=det.lid_qrpermitido;
     }
 
     private List<InformeCompraDetalle> infcd;

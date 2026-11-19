@@ -217,6 +217,7 @@ public class ContinuarInformeActivity extends AppCompatActivity  {
         mBinding.txtciplanta.setVisibility(View.VISIBLE);
         mBinding.row4.setVisibility(View.VISIBLE);
         mBinding.row45.setVisibility(View.VISIBLE);
+        mBinding.row46.setVisibility(View.VISIBLE);
     }
 
     public void reiniciarBarra() {
@@ -224,6 +225,7 @@ public class ContinuarInformeActivity extends AppCompatActivity  {
         mBinding.txtciplanta.setVisibility(View.GONE);
         mBinding.row4.setVisibility(View.GONE);
         mBinding.row45.setVisibility(View.GONE);
+        mBinding.row46.setVisibility(View.GONE);
         mBinding.txtcicodpr.setText("");
         mBinding.txtcitomadode.setText("");
         mBinding.setDanioa("");
