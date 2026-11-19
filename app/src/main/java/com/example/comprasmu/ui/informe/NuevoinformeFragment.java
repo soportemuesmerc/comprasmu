@@ -5,11 +5,22 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.util.Log;
 
+import androidx.work.BackoffPolicy;
+import androidx.work.Constraints;
+import androidx.work.Data;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkManager;
+
 import com.example.comprasmu.data.modelos.ImagenDetalle;
 import com.example.comprasmu.data.remote.InformeEnvio;
 import com.example.comprasmu.services.SubirColaFotoService;
 import com.example.comprasmu.services.SubirFotoService;
+import com.example.comprasmu.services.UploadFotoWorker;
 import com.example.comprasmu.utils.ComprasUtils;
+import com.example.comprasmu.utils.Constantes;
+
+import java.util.concurrent.TimeUnit;
 
 
 /*****
@@ -30,7 +41,7 @@ public class NuevoinformeFragment {
     private static final String TAG="NuevoInformeFragment";
 
 
-    public static void subirFotos(Activity activity, InformeEnvio informe){
+  /*  public static void subirFotos(Activity activity, InformeEnvio informe){
         //las imagenes
         for(ImagenDetalle imagen:informe.getImagenDetalles()){
 
@@ -47,11 +58,35 @@ public class NuevoinformeFragment {
             activity.startService(msgIntent);
             //cambio su estatus a subiendo
 
+            //cambiar el fotoservice por un workmanager que gestiona todo
+
+            Constraints restricciones = new Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build();
+
+            // Pasar los IDs necesarios
+            Data inputData = new Data.Builder()
+                    .putInt(UploadFotoWorker.EXTRA_IMAGE_ID, imagen.getId())
+                    .putString(UploadFotoWorker.EXTRA_IMG_PATH, imagen.getRuta())
+                    .putString(UploadFotoWorker.EXTRA_INDICE, imagen.getIndice())
+                    .putString(UploadFotoWorker.EXTRA_USUARIO, Constantes.CLAVEUSUARIO)
+                    .build();
+
+            // Crear la petición
+            OneTimeWorkRequest uploadRequest = new OneTimeWorkRequest.Builder(UploadFotoWorker.class)
+                    .setConstraints(restricciones)
+                    .setInputData(inputData)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 60, TimeUnit.SECONDS) // Reintentos inteligentes
+                    .build();
+
+            // Encolar
+            if(activity!=null)
+                WorkManager.getInstance(activity).enqueue(uploadRequest);
 
 
         }
 
-    }
+    }*/
 
     public static void subirFotosFila(Activity activity, InformeEnvio informe){
         //las imagenes
