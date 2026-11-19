@@ -791,6 +791,7 @@ public class NvaCorreccionFragment extends Fragment {
                 .putInt(UploadFotoWorker.EXTRA_IMAGE_ID, id)
                 .putString(UploadFotoWorker.EXTRA_IMG_PATH, ruta)
                 .putString(UploadFotoWorker.EXTRA_INDICE,Constantes.INDICEACTUAL)
+                .putString(UploadFotoWorker.EXTRA_USUARIO, Constantes.CLAVEUSUARIO)
                 .build();
 
         // Crear la petición
