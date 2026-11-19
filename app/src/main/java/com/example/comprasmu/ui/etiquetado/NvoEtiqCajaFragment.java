@@ -812,6 +812,7 @@ public void iraReubicar(){
                     .putInt(UploadFotoWorker.EXTRA_IMAGE_ID, imagen.getId())
                     .putString(UploadFotoWorker.EXTRA_IMG_PATH,imagen.getRuta())
                     .putString(UploadFotoWorker.EXTRA_INDICE,informe.getIndice())
+                    .putString(UploadFotoWorker.EXTRA_USUARIO, Constantes.CLAVEUSUARIO)
                     .build();
 
             // Crear la petición
