@@ -14,6 +14,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.work.BackoffPolicy;
+import androidx.work.Constraints;
+import androidx.work.Data;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkManager;
 
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -28,9 +34,12 @@ import com.example.comprasmu.R;
 import com.example.comprasmu.SubirInformeTask;
 import com.example.comprasmu.data.dao.InformeCompraDao;
 
+import com.example.comprasmu.data.modelos.ImagenDetalle;
 import com.example.comprasmu.data.remote.InformeEnvio;
 
 import com.example.comprasmu.databinding.ListaInformesFragmentBinding;
+import com.example.comprasmu.services.SubirFotoService;
+import com.example.comprasmu.services.UploadFotoWorker;
 import com.example.comprasmu.ui.BackActivity;
 
 import com.example.comprasmu.ui.listadetalle.ListaCompraFragment;
@@ -38,6 +47,7 @@ import com.example.comprasmu.utils.Constantes;
 import com.example.comprasmu.utils.ui.FiltrarListaActivity;
 import com.google.android.material.snackbar.Snackbar;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public class    ListaInformesFragment extends Fragment implements InformeCompraAdapter.AdapterCallback {
     private ListaInformesViewModel mViewModel;
@@ -259,7 +269,35 @@ public class    ListaInformesFragment extends Fragment implements InformeCompraA
             miTareaAsincrona.execute();
             Log.d(TAG, "preparando informe**********");
             // NuevoinformeFragment.subirFotosFila(getActivity(), informeenv);
-            NuevoinformeFragment.subirFotos(getActivity(), informeenv);
+          //  NuevoinformeFragment.subirFotos(getActivity(), informeenv);
+
+            for(ImagenDetalle imagen:informeenv.getImagenDetalles()){
+
+                Constraints restricciones = new Constraints.Builder()
+                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                        .build();
+
+                // Pasar los IDs necesarios
+                Data inputData = new Data.Builder()
+                        .putInt(UploadFotoWorker.EXTRA_IMAGE_ID, imagen.getId())
+                        .putString(UploadFotoWorker.EXTRA_IMG_PATH, imagen.getRuta())
+                        .putString(UploadFotoWorker.EXTRA_INDICE, imagen.getIndice())
+                        .putString(UploadFotoWorker.EXTRA_USUARIO, Constantes.CLAVEUSUARIO)
+                        .build();
+
+                // Crear la petición
+                OneTimeWorkRequest uploadRequest = new OneTimeWorkRequest.Builder(UploadFotoWorker.class)
+                        .setConstraints(restricciones)
+                        .setInputData(inputData)
+                        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 60, TimeUnit.SECONDS) // Reintentos inteligentes
+                        .build();
+
+                // Encolar
+                if(getActivity()!=null)
+                    WorkManager.getInstance(getActivity()).enqueue(uploadRequest);
+
+
+            }
         } else
             Toast.makeText(getActivity(), getString(R.string.sin_conexion), Toast.LENGTH_LONG).show();
 

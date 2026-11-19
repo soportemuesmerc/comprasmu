@@ -22,6 +22,12 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.work.BackoffPolicy;
+import androidx.work.Constraints;
+import androidx.work.Data;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkManager;
 
 import com.example.comprasmu.NavigationDrawerActivity;
 import com.example.comprasmu.R;
@@ -36,6 +42,7 @@ import com.example.comprasmu.data.modelos.ImagenDetalle;
 import com.example.comprasmu.data.remote.CorEtiquetaCajaEnvio;
 import com.example.comprasmu.data.remote.InformeEnvPaqEnv;
 import com.example.comprasmu.data.remote.InformeGastoEnv;
+import com.example.comprasmu.services.UploadFotoWorker;
 import com.example.comprasmu.ui.correccion.CorreccionWithSol;
 import com.example.comprasmu.data.modelos.InformeEtapa;
 import com.example.comprasmu.data.remote.CorreccionEnvio;
@@ -57,6 +64,7 @@ import com.example.comprasmu.workmanager.SubirCorrEtiqCajaTask;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /*******para lista de informes x etapa y correcciones******/
 public class ListaInformesEtaFragment extends Fragment implements InformeGenAdapter.AdapterCallback {
@@ -331,15 +339,15 @@ public class ListaInformesEtaFragment extends Fragment implements InformeGenAdap
                 SubirCorreccionTask miTareaAsincrona = new SubirCorreccionTask(envio,getActivity());
                 miTareaAsincrona.execute();
 
-                subirFotosCor(getActivity(),envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto1());
+                subirFotosCor(envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto1());
 
 
                 if(envio.getCorreccion().getRuta_foto2()!=null&&envio.getCorreccion().getRuta_foto2().length()>1)
-                    subirFotosCor(getActivity(),envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto2());
+                    subirFotosCor(envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto2());
                 if(envio.getCorreccion().getRuta_foto3()!=null&&envio.getCorreccion().getRuta_foto3().length()>1)
-                    subirFotosCor(getActivity(),envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto3());
+                    subirFotosCor(envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto3());
                 if(envio.getCorreccion().getRuta_foto4()!=null&&envio.getCorreccion().getRuta_foto4().length()>1)
-                    subirFotosCor(getActivity(),envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto4());
+                    subirFotosCor(envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto4());
 
 
             }else
@@ -350,15 +358,15 @@ public class ListaInformesEtaFragment extends Fragment implements InformeGenAdap
                 SubirCorreccionTask miTareaAsincrona = new SubirCorreccionTask(envio,getActivity());
                 miTareaAsincrona.execute();
 
-                subirFotosCor(getActivity(),envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto1());
+                subirFotosCor(envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto1());
 
 
                 if(envio.getCorreccion().getRuta_foto2()!=null&&envio.getCorreccion().getRuta_foto2().length()>1)
-                    subirFotosCor(getActivity(),envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto2());
+                    subirFotosCor(envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto2());
                 if(envio.getCorreccion().getRuta_foto3()!=null&&envio.getCorreccion().getRuta_foto3().length()>1)
-                    subirFotosCor(getActivity(),envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto3());
+                    subirFotosCor(envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto3());
                 if(envio.getCorreccion().getRuta_foto4()!=null&&envio.getCorreccion().getRuta_foto4().length()>1)
-                    subirFotosCor(getActivity(),envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto4());
+                    subirFotosCor(envio.getCorreccion().getId(),envio.getCorreccion().getRuta_foto4());
 
 
             }
@@ -385,22 +393,31 @@ public class ListaInformesEtaFragment extends Fragment implements InformeGenAdap
 
     }
 
-    public  void subirFotosCor(Activity activity, int id, String ruta){
+    public  void subirFotosCor(int id, String ruta){
 
-        //subo cada una
-        Intent msgIntent = new Intent(activity, SubirFotoService.class);
-        msgIntent.putExtra(SubirFotoService.EXTRA_IMAGE_ID,id);
-        msgIntent.putExtra(SubirFotoService.EXTRA_IMG_PATH,ruta);
+        //nuevo metodo de envio de foto
+        Constraints restricciones = new Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build();
 
-        msgIntent.putExtra(SubirFotoService.EXTRA_INDICE,Constantes.INDICEACTUAL);
-        // Constantes.INDICEACTUAL
+        // Pasar los IDs necesarios
+        Data inputData = new Data.Builder()
+                .putInt(UploadFotoWorker.EXTRA_IMAGE_ID, id)
+                .putString(UploadFotoWorker.EXTRA_IMG_PATH, ruta)
+                .putString(UploadFotoWorker.EXTRA_INDICE,Constantes.INDICEACTUAL)
+                .putString(UploadFotoWorker.EXTRA_USUARIO, Constantes.CLAVEUSUARIO)
+                .build();
 
-        milog2.grabarError(TAG,"subirFotosCor",ruta);
+        // Crear la petición
+        OneTimeWorkRequest uploadRequest = new OneTimeWorkRequest.Builder(UploadFotoWorker.class)
+                .setConstraints(restricciones)
+                .setInputData(inputData)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 60, TimeUnit.SECONDS) // Reintentos inteligentes
+                .build();
 
-        msgIntent.setAction(SubirFotoService.ACTION_UPLOAD_COR);
-
-
-        activity.startService(msgIntent);
+        // Encolar
+        if(getActivity()!=null)
+            WorkManager.getInstance(getActivity()).enqueue(uploadRequest);
 
 
 
