@@ -794,4 +794,8 @@ public class ListaDetalleViewModel extends AndroidViewModel {
     public List<ListaCompraDetalle> cargarDetallesSimple(int idListaCompra){
         return detRepo.getAllByListasimple(idListaCompra);
     }
+    public ListaCompraDetalle getDetalleSimple(int idListaCompra, int idDetalle){
+        return detRepo.findsimple(idListaCompra, idDetalle);
+    }
+
 }

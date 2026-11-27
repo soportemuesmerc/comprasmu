@@ -187,8 +187,16 @@
                         style="@style/columna1"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_span="2"
+                        android:layout_weight="1"
                         android:text='@{productoSel.lid_nota}' />
+
+                    <TextView
+                        android:id="@+id/txtclidqrpermitido"
+                        style="@style/columna1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text='@{productoSel.lid_qrpermitido}' />
                 </TableRow>
 
                 <TableRow

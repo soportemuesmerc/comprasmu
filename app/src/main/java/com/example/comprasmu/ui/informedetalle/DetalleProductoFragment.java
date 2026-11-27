@@ -55,6 +55,7 @@ import com.example.comprasmu.data.modelos.InformeCompra;
 import com.example.comprasmu.data.modelos.InformeCompraDetalle;
 import com.example.comprasmu.data.modelos.InformeTemp;
 import com.example.comprasmu.data.modelos.ListaCompra;
+import com.example.comprasmu.data.modelos.ListaCompraDetalle;
 import com.example.comprasmu.data.modelos.ListaDetalleBu;
 import com.example.comprasmu.data.modelos.ProductoExhibido;
 import com.example.comprasmu.data.modelos.Reactivo;
@@ -328,6 +329,15 @@ public class DetalleProductoFragment extends Fragment {
                     mViewModel.informe.setConsecutivo(ultimares.getConsecutivo());
 
                     dViewModel.fromTemp(); //guardo datos del producto selec
+                    //busco la lista de compra detalle para traer la nota y el qrpemitido
+                    ListaCompraDetalle compraDetalleSel;
+                    if(dViewModel.productoSel!=null){
+                        compraDetalleSel=lcviewModel.getDetalleSimple(dViewModel.productoSel.compraSel, dViewModel.productoSel.compradetalleSel);
+                        if(compraDetalleSel!=null) {
+                            dViewModel.productoSel.lid_qrpermitido = compraDetalleSel.getLid_qrpermitido();
+                            dViewModel.productoSel.lid_nota = compraDetalleSel.getLid_nota();
+                        }
+                    }
                     ((ContinuarInformeActivity)getActivity()).actualizarCliente(mViewModel.informe);
                     ((ContinuarInformeActivity)getActivity()).actualizarProdSel(dViewModel.productoSel);
                 }
@@ -953,7 +963,17 @@ public class DetalleProductoFragment extends Fragment {
             case Contrato.TablaInformeDet.QR:
                 String  valor2 = preguntaview.getTextoint().toString();
                 //pongo una ventanita porque ahora será mas tardada la validacion se hará en el servidor
-
+                //si es catchup valido que sea codigo permitido
+                if(dViewModel.productoSel.tipoMuestra==2) {
+                    if(mViewModel.validarQrPermitido(valor2,dViewModel.productoSel, compraslog))
+                        continuarSiguiente(true);
+                    else
+                    {
+                        Toast.makeText(getActivity(),"EL QR DEBE SER ALGUNO DE LOS PERMITIDOS, VERIFIQUE",Toast.LENGTH_LONG).show();
+                        resp=false;
+                    }
+                    return;
+                }
                 resp=mViewModel.validarQr(valor2, compraslog);
                 if(resp){
                     Toast.makeText(getActivity(),"EL QR YA SE CAPTURO, VERIFIQUE",Toast.LENGTH_LONG).show();
