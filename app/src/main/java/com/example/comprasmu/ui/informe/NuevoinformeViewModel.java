@@ -45,6 +45,7 @@ import com.example.comprasmu.data.repositories.ListaCompraRepositoryImpl;
 import com.example.comprasmu.data.repositories.ProductoExhibidoRepositoryImpl;
 import com.example.comprasmu.data.repositories.VisitaRepositoryImpl;
 
+import com.example.comprasmu.ui.informedetalle.NuevoDetalleViewModel;
 import com.example.comprasmu.ui.informedetalle.ValidadorDatos;
 import com.example.comprasmu.utils.ComprasLog;
 import com.example.comprasmu.utils.ComprasUtils;
@@ -937,6 +938,27 @@ public class NuevoinformeViewModel extends AndroidViewModel {
 
 
     }
+
+    //funcion para validar que en el catchup capturen el qr de la lista
+    public boolean validarQrPermitido(String valor2, NuevoDetalleViewModel.ProductoSel productoSel,ComprasLog compraslog) {
+         if(productoSel.lid_qrpermitido!=null&&!productoSel.lid_qrpermitido.equals("")) {
+             String[] auxiliar = productoSel.lid_qrpermitido.split(",");
+             if(auxiliar.length>0){
+                 for (int i = 0; i < auxiliar.length; i++) {
+                     if (valor2.equals(auxiliar[i].replace("=",""))) {
+                         return true;
+                     }
+                 }
+             } else{
+                 if(valor2.equals(productoSel.lid_qrpermitido.replace("=","")))
+                     return true;
+             }
+
+         }else
+            return true;
+         return false;
+    }
+
     public class EnvioListener {
         Activity actividad;
 
