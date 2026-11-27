@@ -587,6 +587,7 @@ public class NuevoDetalleViewModel extends AndroidViewModel {
         this.productoSel.codigosnop=productoSel.getCodigosNoPermitidos();
         this.productoSel.codigosperm=productoSel.getLid_fechapermitida();
         this.productoSel.lid_nota=productoSel.getLid_nota();
+        this.productoSel.lid_qrpermitido= productoSel.getLid_qrpermitido();
         if(prodbu!=null) {
             this.productoSel.comprasDetIdbu = prodbu.getId();//el detalle por el cual se cambio de la misma lista
             this.productoSel.comprasIdbu = productoSel.getListaId(); //guardo datos del producto original el efectivamnete comprado va en el otro campo
@@ -858,6 +859,8 @@ public class NuevoDetalleViewModel extends AndroidViewModel {
         public int comprasIdbu;
         public int comprasDetIdbu; //aqui guardaré de cuál se hizo backup
         public String lid_nota;
+        public String lid_qrpermitido;
+
 
         public ProductoSel() {
 
