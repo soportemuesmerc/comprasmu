@@ -199,7 +199,9 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
                     R.id.nav_reubicetiq,
                     R.id.nav_ciudad_trabajo,
                     R.id.nav_notificaciongen,
-                    R.id.nav_sel_planta
+                    R.id.nav_sel_planta,
+                    R.id.nav_listacompras,
+                    R.id.nav_listar2
                     ) // Lista aquí tus destinos principales
                     .setOpenableLayout(drawer)
                     .build();
