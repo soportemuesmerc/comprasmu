@@ -101,56 +101,17 @@ public class SelPlantaFragment extends ListaSelecFragment {
 
 
         lcrepo.getCiudades(Constantes.INDICEACTUAL).observe(getViewLifecycleOwner(), nameObserver);
-         /*  SelectAsyncTask selec=new SelectAsyncTask(lcrepo);
-        selec.execute();*/
-    /*    lcrepo.getCiudades(Constantes.INDICEACTUAL).observe(getViewLifecycleOwner(), new Observer<List<ListaCompra>>() {
-            @Override
-            public void onChanged(@Nullable List<ListaCompra> lista) {
-                if (lista != null) {
-                    SelPlantaFragment.convertirLista(lista);
 
-
-                }
-
-            }
-        });*/
         getObjetosLV().setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
-                //  Toast.makeText(getContext(),listaSeleccionable.get(i).getId()+"", Toast.LENGTH_LONG).show();
                 siguiente(i);
-                //Abrir siguiente Activity
 
-             /*   Intent intent = new Intent(getActivity(), ListaDetalleActivity.class);
-                intent.putExtra("plantaSel",i);
-                intent.putExtra("plantaNombre",listaSeleccionable.get(i));
-
-                startActivity(intent);
-*/
             }
         });
 
     }
-    //**esto ya no se sa se deben buscar en cada activity
-  /*  public void cargarClientes(){
-        if(Constantes.CIUDADTRABAJO!=null)
-        if( Constantes.clientesAsignados==null||Constantes.clientesAsignados.size()<1)
-        mViewModel.cargarClientes( Constantes.CIUDADTRABAJO).observe(this, data -> {
-          //  Log.d(TAG,"regresó de la consulta "+ data.size());
-            Constantes.clientesAsignados= ComprasUtils.convertirListaaClientes(data);
 
-
-        });
-        if(Constantes.CIUDADTRABAJO!=null)
-        if( Constantes.plantasAsignadas==null)
-        mViewModel.cargarPestañas(Constantes.CIUDADTRABAJO,0).observe(this, data -> {
-           // Log.d(TAG,"regresó de la consulta "+ data.size());
-            Constantes.plantasAsignadas=ComprasUtils.convertirListaaPlantas(data);
-
-
-        });
-
-    }*/
 
     public void siguiente(int i){
         Bundle bundle = new Bundle();
@@ -167,31 +128,13 @@ public class SelPlantaFragment extends ListaSelecFragment {
     private  void convertirLista(List<ListaCompra>lista){
         listaCiudadesEnv=new ArrayList<DescripcionGenerica>();
         for (ListaCompra listaCompra: lista ) {
-          /*String tupla=Integer.toString(listaCompra.getCiudadesId())+";"+
-          listaCompra.getPlantaNombre();*/
+
             if(listaCompra.getCiudadNombre().equals(Constantes.CIUDADTRABAJO))
             { listaCiudadesEnv.add(new DescripcionGenerica(listaCompra.getCiudadesId(), listaCompra.getCiudadNombre()));
                 break;
             }
         }
 
-    }
-
-    static class SelectAsyncTask extends AsyncTask<Void, Void, LiveData<List<ListaCompra>>> {
-
-        private final ListaCompraRepositoryImpl lcrepo;
-
-        public SelectAsyncTask(ListaCompraRepositoryImpl lcrepo) {
-            this.lcrepo = lcrepo;
-        }
-
-
-        @Override
-        protected  LiveData<List<ListaCompra>> doInBackground(Void... voids) {
-
-            LiveData<List<ListaCompra>> listaCiudades= lcrepo.getCiudades(Constantes.INDICEACTUAL);
-            return listaCiudades ;
-        }
     }
 
 

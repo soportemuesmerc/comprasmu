@@ -63,11 +63,30 @@ public class SelClienteFragment extends ListaSelecFragment {
         ListaCompraDao dao=ComprasDataBase.getInstance(getContext()).getListaCompraDao();
         lcrepo = ListaCompraRepositoryImpl.getInstance(dao);
         mViewModel=new ViewModelProvider(this).get(ListaDetalleViewModel.class);
+
+
+
+
+    }
+    @Override
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        if(Constantes.CIUDADTRABAJO.equals("")){
+            //lo mando a definir ciudad de trabajo
+
+            NavHostFragment.findNavController(this).navigate(R.id.action_selplantocd);
+            return;
+
+        }
         Bundle bundle = getArguments();
         if (bundle != null) {
             ciudadSel = bundle.getInt("ciudadSel");
             ciudadNombre = bundle.getString("ciudadNombre");
             tipoconsulta=bundle.getString(ARG_TIPOCONS);
+            if(ciudadSel==0) //no hay ciudad seleccionada
+            {
+                ciudadNombre = Constantes.CIUDADTRABAJO;
+                ciudadSel = Constantes.IDCIUDADTRABAJO;
+            }
             //busco ciudad seleccionada
             mViewModel.ciudadSel = ciudadSel;
             mViewModel.nombreCiudadSel = ciudadNombre;
@@ -78,11 +97,6 @@ public class SelClienteFragment extends ListaSelecFragment {
 
         }
         listacomp= mViewModel.cargarPestañas(ciudadNombre,clienteSel);
-
-
-    }
-    @Override
-    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         /*aqui me dice que dato es*/
         setIndicacion(getString(R.string.seleccione_planta));
         // Log.d(TAG,"indice..............."+Constantes.INDICEACTUAL);
