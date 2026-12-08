@@ -166,8 +166,9 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
             NavInflater navInflater = navController.getNavInflater();
             NavGraph graph = navInflater.inflate(R.navigation.mobile_navigation);
             if (Constantes.CLAVEUSUARIO.equals("")) {
-                graph.setStartDestination(R.id.nav_configurar);
-            } else if (inicio != null && inicio.equals("listainforme")) {
+                graph.setStartDestination(R.id.nav_cerrarsesion);
+            } /*  lo comento porque no se si sea necesario
+            else if (inicio != null && inicio.equals("listainforme")) {
                 graph.setStartDestination(R.id.nav_listar);
             }else
             if (inicio != null && inicio.equals("continuarinf")) {
@@ -175,7 +176,7 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
             }else
             if (inicio != null && inicio.equals("nav_reubicetiq")) {
                 graph.setStartDestination(R.id.nav_reubicetiq);
-            } else {
+            }*/ else {
                 //descargasIniciales();
               //  pedirCorrecciones(0, Constantes.ETAPAACTUAL);
                 graph.setStartDestination(R.id.nav_home);
@@ -195,7 +196,11 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
                     R.id.nav_listar,
                     R.id.nav_configurar,
                     R.id.nav_listarvisitas,
-                    R.id.nav_reubicetiq) // Lista aquí tus destinos principales
+                    R.id.nav_reubicetiq,
+                    R.id.nav_ciudad_trabajo,
+                    R.id.nav_notificaciongen,
+                    R.id.nav_sel_planta
+                    ) // Lista aquí tus destinos principales
                     .setOpenableLayout(drawer)
                     .build();
             NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
@@ -203,15 +208,7 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
             //  navigationView.setNavigationItemSelectedListener(this);
             if (Constantes.CLAVEUSUARIO.equals("")) {
 
-            } else if (inicio != null && inicio.equals("listainforme")) {
-
-            }else
-            if (inicio != null && inicio.equals("continuarinf")) {
-
-            }else
-            if (inicio != null && inicio.equals("nav_reubicetiq")) {
-
-            } else {
+            }  else {
                 //descargasIniciales();
                 pedirCorrecciones(0, Constantes.ETAPAACTUAL);
 
@@ -276,7 +273,22 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
           //  itemTutoriales.setVisible(true);
          //  Log.e(TAG, "menu " + itemTutoriales.getTitle());
             //pongo canceladas x etapa
+            if (inicio != null && inicio.equals("listainforme")) {
+                NavOptions navOptions = new NavOptions.Builder()
+                        .setPopUpTo(R.id.nav_listar, true) // Busca el ID seleccionado en la pila y lo elimina antes de entrar
+                        .setLaunchSingleTop(false) // Evita reutilizar la instancia actual
+                        .build();
 
+                navController.navigate(R.id.nav_listar, null, navOptions);
+            }else
+               if (inicio != null && inicio.equals("nav_reubicetiq")) {
+                NavOptions navOptions = new NavOptions.Builder()
+                        .setPopUpTo(R.id.nav_reubicetiq, true) // Busca el ID seleccionado en la pila y lo elimina antes de entrar
+                        .setLaunchSingleTop(false) // Evita reutilizar la instancia actual
+                        .build();
+
+                navController.navigate(R.id.nav_reubicetiq, null, navOptions);
+            }
             actualizarNotificaciones();
             revisarCiudades();
             if (checkPermission()) {
