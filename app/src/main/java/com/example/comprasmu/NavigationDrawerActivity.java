@@ -70,6 +70,7 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.navigation.NavController;
 import androidx.navigation.NavGraph;
 import androidx.navigation.NavInflater;
+import androidx.navigation.NavOptions;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
@@ -248,7 +249,47 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
             LocalBroadcastManager.getInstance(this).registerReceiver(rcv, filter);
             Log.e(TAG, "wwww" + inicio);
             Log.d(TAG, "***** indice " + Constantes.CLAVEUSUARIO);
+            // ... después de NavigationUI.setupWithNavController(navigationView, navController);
 
+            navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
+                @Override
+                public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+                    int id = item.getItemId();
+
+                    if (id == R.id.nav_sel_planta||id==R.id.nav_listar||id==R.id.nav_notificaciongen||id==R.id.nav_rescorretiq||id==R.id.nav_rescorremp||id==R.id.nav_rescorrenv) {
+                        // Configuramos las opciones para limpiar el fragmento anterior
+                        // 1. Configuramos opciones para que CUALQUIER destino se limpie y recargue
+                        NavOptions navOptions = new NavOptions.Builder()
+                                .setPopUpTo(id, true) // Busca el ID seleccionado en la pila y lo elimina antes de entrar
+                                .setLaunchSingleTop(false) // Evita reutilizar la instancia actual
+                                .build();
+
+                        try {
+                            // 2. Intentamos navegar con las opciones de "limpieza"
+                            navController.navigate(id, null, navOptions);
+                        } catch (IllegalArgumentException e) {
+                            // 3. Si el ID no está en el grafo de navegación (ej. botones de cerrar sesión)
+                            // usamos el comportamiento estándar o lógica personalizada
+                            NavigationUI.onNavDestinationSelected(item, navController);
+                        }
+
+                        // 4. Cerramos siempre el menú lateral
+                        drawer.closeDrawer(GravityCompat.START);
+                        return true;
+                    } else {
+                        // Para el resto de las opciones, usamos el comportamiento estándar
+                        boolean handled = NavigationUI.onNavDestinationSelected(item, navController);
+                        if (!handled) {
+                            // Si tienes lógica personalizada para otros items (como cerrar sesión)
+                            // agrégala aquí
+                        }
+                    }
+
+                    // Cerramos el menú lateral (Drawer)
+                    drawer.closeDrawer(GravityCompat.START);
+                    return true;
+                }
+            });
 
             if (Constantes.CLAVEUSUARIO.equals("")) {
                 graph.setStartDestination(R.id.nav_configurar);
