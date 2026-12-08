@@ -41,7 +41,7 @@
 
     <fragment
         android:id="@+id/nav_sel_planta"
-        android:name="com.example.comprasmu.ui.SelPlantaFragment"
+        android:name="com.example.comprasmu.ui.listacompras.SelClienteFragment"
         android:label="@string/menu_ver_lista"
         tools:layout="@layout/lista_selec_fragment" >
         <argument
@@ -56,6 +56,18 @@
             app:popExitAnim="@anim/nav_default_pop_exit_anim"/>
         <action android:id="@+id/action_selplantoselcli"
             app:destination="@id/nav_selcliente"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim"/>
+        <action android:id="@+id/action_selclitolista"
+            app:destination="@id/nav_listacompras"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim"/>
+        <action android:id="@+id/action_selclitoinformes"
+            app:destination="@id/nav_listar2"
             app:enterAnim="@anim/nav_default_enter_anim"
             app:exitAnim="@anim/nav_default_exit_anim"
             app:popEnterAnim="@anim/nav_default_pop_enter_anim"
@@ -114,21 +126,27 @@
 
     <fragment
         android:id="@+id/nav_listar"
-        android:name="com.example.comprasmu.ui.SelPlantaFragment"
+        android:name="com.example.comprasmu.ui.listacompras.SelClienteFragment"
         android:label="@string/menu_resumencomp"
         tools:layout="@layout/lista_selec_fragment" >
          <argument
             android:name="comprasmu.selcli.tipocons"
             app:argType="string"
             android:defaultValue="action_selclitoinformes" />
-        <action android:id="@+id/action_selplantoselcli"
-            app:destination="@id/nav_selcliente"
+        <action android:id="@+id/action_selplantocd"
+            app:destination="@id/nav_ciudad_trabajo"
             app:enterAnim="@anim/nav_default_enter_anim"
             app:exitAnim="@anim/nav_default_exit_anim"
             app:popEnterAnim="@anim/nav_default_pop_enter_anim"
             app:popExitAnim="@anim/nav_default_pop_exit_anim"/>
-        <action android:id="@+id/action_selplantocd"
-            app:destination="@id/nav_ciudad_trabajo"
+        <action android:id="@+id/action_selclitolista"
+            app:destination="@id/nav_listacompras"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim"/>
+        <action android:id="@+id/action_selclitoinformes"
+            app:destination="@id/nav_listar2"
             app:enterAnim="@anim/nav_default_enter_anim"
             app:exitAnim="@anim/nav_default_exit_anim"
             app:popEnterAnim="@anim/nav_default_pop_enter_anim"
