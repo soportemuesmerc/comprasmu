@@ -522,4 +522,9 @@ public class ListaCompraDetRepositoryImpl {
     public int getTotalSolicitados(int listaId) {
         return dao.getTotalSolicitados(listaId);
     }
+
+    public List<ListaCompraDetalle> getByPlanta( String indice, int planta) {
+        return dao.getByPlanta(  indice, planta);
+    }
+
 }

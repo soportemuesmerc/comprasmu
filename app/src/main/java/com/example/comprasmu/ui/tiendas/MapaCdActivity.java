@@ -151,6 +151,7 @@ GoogleMap.OnInfoWindowClickListener,
     private TextView txtnuevatmensaje;
     Button botonRecorrido;
     private Toolbar myChildToolbar;
+    private boolean puedoComprar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -260,7 +261,9 @@ GoogleMap.OnInfoWindowClickListener,
             public void onClick(View view) {
                 DescripcionGenerica plantasel=(DescripcionGenerica)spplantas.getSelectedItem();
                 viendoRecorrido=false;
-                btnvatienda.setEnabled(true);
+                //reviso si puede comprar
+                puedeComprar(plantasel.getId());
+                btnvatienda.setEnabled(puedoComprar);
                 botonRecorrido.setSelected(false);
                 if(plantasel!=null) {
                     plantaId = plantasel.id;
@@ -933,23 +936,7 @@ GoogleMap.OnInfoWindowClickListener,
     }
     public void buscarPlantas(String ciudadNombre){
         //para buscar las plantas
-        List<ListaCompra> listacomp = lcviewModel.cargarPestanasxEtaSimp(ciudadNombre);
-
-
-        List<ListaCompraDetalle> listaDetalle;
-        //para cada cliente reviso si le falta comprar
-
-        Iterator<ListaCompra> iterator = listacomp.iterator();
-
-        while (iterator.hasNext()) {
-            ListaCompra listaCompra = iterator.next();
-            listaDetalle=lcviewModel.cargarDetallesSimple(listaCompra.getId());
-            if(listaDetalle!=null)
-                if(!calcularTotales(listaDetalle)) //ya termino de comprar
-                            //lo saco de la lista
-                    iterator.remove();
-
-        }
+        List<ListaCompra> listacomp = lcviewModel.cargarPlantasEnCompra(Constantes.INDICEACTUAL, ciudadNombre);
         convertirLista(listacomp);
         // setLista(listaClientesEnv);
         // siguiente(0);
@@ -958,15 +945,21 @@ GoogleMap.OnInfoWindowClickListener,
                     //cargo el spinner
             CreadorFormulario.cargarSpinnerDescr(this,spplantas,listaPlantasEnv);
             DescripcionGenerica plantasel=(DescripcionGenerica)spplantas.getSelectedItem();
+            int planta=0;
             if(plantasel==null) {
                         //busco el 1o de la lista
                         DescripcionGenerica primero=listaPlantasEnv.get(0);
                         buscarTiendas(primero.id);
+                        planta=primero.id;
+
                     }else {
 
-                        int planta = plantasel.id;
+                        planta= plantasel.id;
                         buscarTiendas(planta);
                     }
+            //reviso si puede comprar
+            puedeComprar(planta);
+            btnvatienda.setEnabled(puedoComprar);
 
 
                 }
@@ -1071,7 +1064,7 @@ GoogleMap.OnInfoWindowClickListener,
     public void onInfoWindowClick(@NonNull Marker marker) {
         //reviso si hay mas clientes si no no tiene caso
         Tienda tienda=(Tienda)marker.getTag();
-        if(viendoRecorrido){
+        if(viendoRecorrido||!puedoComprar){
             return;
         }
         if(tienda.getColor()=="2"){
@@ -1561,6 +1554,23 @@ GoogleMap.OnInfoWindowClickListener,
             if (banderaPorcentaje == 0)
                 dibujarCuadrosEnZonas(puntos, "0%");
         }
+
+    }
+
+    //simepre estara disponible el mapa, ahora verifico si puedo comprar y activo
+    // o incativo los botones para la siguiente pantalla
+    //llega el id de la planta seleccionada
+    private void puedeComprar(int idPlantaSel) {
+        puedoComprar=true;
+        List<ListaCompraDetalle> listaDetalle;
+        //para cada cliente reviso si le falta comprar
+
+
+        listaDetalle = lcviewModel.cargarDetallesxPlanta(idPlantaSel, Constantes.INDICEACTUAL);
+        if (listaDetalle != null)
+            if (!calcularTotales(listaDetalle)) //ya termino de comprar
+                puedoComprar=false;
+
 
     }
     public class miLocationListener implements LocationListener {

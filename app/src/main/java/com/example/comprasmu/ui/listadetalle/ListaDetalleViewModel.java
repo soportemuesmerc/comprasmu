@@ -798,4 +798,14 @@ public class ListaDetalleViewModel extends AndroidViewModel {
         return detRepo.findsimple(idListaCompra, idDetalle);
     }
 
+    public  List<ListaCompra>  cargarPlantasEnCompra(String indice, String ciudadSel){
+
+        return repository.getAllByIndiceCiudadDespuesCompra(indice,ciudadSel);
+
+
+    }
+    public List<ListaCompraDetalle> cargarDetallesxPlanta(int idPlanta, String indice){
+        return detRepo.getByPlanta(indice, idPlanta);
+    }
+
 }

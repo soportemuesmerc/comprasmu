@@ -131,6 +131,12 @@ public abstract class ListaCompraDetalleDao extends BaseDao<ListaCompraDetalle> 
     @Query("SELECT sum(cantidad) FROM lista_compras_detalle WHERE listaId =:listaId")
     public abstract int getTotalSolicitados(int listaId);
 
+    @Query("Select lista_compras_detalle.* from lista_compras_detalle" +
+            "  inner join lista_compras on listaId=lista_compras.id" +
+            "   where indice=:indice and plantasId=:planta")
+    public abstract List<ListaCompraDetalle> getByPlanta( String indice, int planta);
+
+
     /*  public class MinimalLstaDet{
         public int productosId;
         public String productoNombre;

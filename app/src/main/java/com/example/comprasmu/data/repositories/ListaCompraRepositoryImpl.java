@@ -280,6 +280,16 @@ public class ListaCompraRepositoryImpl extends BaseRepository<ListaCompra> {
         return dao.getListasWithDetalleByFiltros( sqlquery);
     }
 
+    public List<ListaCompra> getAllByIndiceCiudadDespuesCompra(String indice,String idCiudad) {
+
+        String query="Select * from lista_compras where indice=?" +
+                "and ciudadNombre like ? and lis_etapaactual>1 order by clientesId";
+        SimpleSQLiteQuery sqlquery = new SimpleSQLiteQuery(
+                query,
+                new Object[]{indice,idCiudad});
+        return dao.getListaCompraByFiltrosSimple( sqlquery);
+    }
+
 
         @Override
     public LiveData<List<ListaCompra>> getAll() {
