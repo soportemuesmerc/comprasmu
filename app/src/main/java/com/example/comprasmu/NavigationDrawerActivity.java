@@ -156,91 +156,67 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
 
             Log.d(TAG, "pso x aqui" + Constantes.ETAPAACTUAL);
             navigationView = findViewById(R.id.nav_view);
-            //cargo el menu lateral de acuerdo a la etapa
-            if (Constantes.ETAPAACTUAL == 1) {
-                navigationView.getMenu().clear();
 
-                navigationView.inflateMenu(R.menu.activity_main_drawerprep);
-                View header = navigationView.getHeaderView(0);
-                header.setBackgroundResource(R.drawable.side_nav_barpre);
-                TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
-                mNameTextView.setText(R.string.preparacion);
-            }
-            if (Constantes.ETAPAACTUAL == 2) {
-                navigationView.getMenu().clear();
-
-                navigationView.inflateMenu(R.menu.activity_main_drawer);
-                View header = navigationView.getHeaderView(0);
-                header.setBackgroundResource(R.drawable.side_nav_bar);
-                TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
-                mNameTextView.setText(R.string.compra);
-            }
-            if (Constantes.ETAPAACTUAL == 3) {
-                navigationView.getMenu().clear();
-
-                navigationView.inflateMenu(R.menu.activity_main_draweretiq);
-                View header = navigationView.getHeaderView(0);
-                header.setBackgroundResource(R.drawable.side_nav_bareti);
-                TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
-                mNameTextView.setText(R.string.etiquetado);
-
-
-            }
-            if (Constantes.ETAPAACTUAL == 4) {
-                navigationView.getMenu().clear();
-
-                navigationView.inflateMenu(R.menu.activity_main_draweremp);
-//            navigationView.getMenu().setGroupVisible(R.id.HelpGroup,false);
-                //navigationView.getMenu().setGroupVisible(R.id.SetupGroup,false);
-
-                View header = navigationView.getHeaderView(0);
-                header.setBackgroundResource(R.drawable.side_nav_baremp);
-                TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
-                mNameTextView.setTextColor(Color.BLACK);
-                mNameTextView.setText(R.string.empaque);
-            }
-            if (Constantes.ETAPAACTUAL == 5) {
-                navigationView.getMenu().clear();
-
-                navigationView.inflateMenu(R.menu.activity_main_drawerenv);
-//
-                View header = navigationView.getHeaderView(0);
-                header.setBackgroundResource(R.drawable.side_nav_barenv);
-                TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
-                mNameTextView.setTextColor(Color.BLACK);
-                mNameTextView.setText(R.string.envio);
-            }
-            if (Constantes.ETAPAACTUAL == 6) {
-                navigationView.getMenu().clear();
-
-                navigationView.inflateMenu(R.menu.activity_main_drawergas);
-//
-                View header = navigationView.getHeaderView(0);
-                header.setBackgroundResource(R.drawable.side_nav_bargas);
-                TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
-                mNameTextView.setTextColor(Color.BLACK);
-                mNameTextView.setText(R.string.gastos);
-            }
 
             //navigationView.setNavigationItemSelectedListener(this);
+
+            // 1. Primero obtenemos el controlador
+            navController = Navigation.findNavController(this, R.id.nav_host_fragment);
+            // 2. Inflamos el grafo y configuramos el destino
+            NavInflater navInflater = navController.getNavInflater();
+            NavGraph graph = navInflater.inflate(R.navigation.mobile_navigation);
+            if (Constantes.CLAVEUSUARIO.equals("")) {
+                graph.setStartDestination(R.id.nav_configurar);
+            } else if (inicio != null && inicio.equals("listainforme")) {
+                graph.setStartDestination(R.id.nav_listar);
+            }else
+            if (inicio != null && inicio.equals("continuarinf")) {
+                graph.setStartDestination(R.id.nav_listarvisitas);
+            }else
+            if (inicio != null && inicio.equals("nav_reubicetiq")) {
+                graph.setStartDestination(R.id.nav_reubicetiq);
+            } else {
+                //descargasIniciales();
+              //  pedirCorrecciones(0, Constantes.ETAPAACTUAL);
+                graph.setStartDestination(R.id.nav_home);
+            }
+            // 3. ASIGNAMOS EL GRAFO AL CONTROLADOR AHORA
+            navController.setGraph(graph);
+            // 4. AHORA configuramos la UI (Drawer y ActionBar)
             // Passing each menu ID as a set of Ids because each
             // menu should be considered as top level destinations.
             drawer = findViewById(R.id.drawer_layout);
+          // mAppBarConfiguration = new AppBarConfiguration.Builder(
+            //        R.id.mobile_navigation)
+              //      .setDrawerLayout(drawer)
+                //    .build();
             mAppBarConfiguration = new AppBarConfiguration.Builder(
-                    R.id.mobile_navigation)
-                    .setDrawerLayout(drawer)
+                    R.id.nav_home,
+                    R.id.nav_listar,
+                    R.id.nav_configurar,
+                    R.id.nav_listarvisitas,
+                    R.id.nav_reubicetiq) // Lista aquí tus destinos principales
+                    .setOpenableLayout(drawer)
                     .build();
-            //inicio el log
-
-
-            navController = Navigation.findNavController(this, R.id.nav_host_fragment);
-
             NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
             NavigationUI.setupWithNavController(navigationView, navController);
             //  navigationView.setNavigationItemSelectedListener(this);
-            NavInflater navInflater = navController.getNavInflater();
-            NavGraph graph = navInflater.inflate(R.navigation.mobile_navigation);
+            if (Constantes.CLAVEUSUARIO.equals("")) {
 
+            } else if (inicio != null && inicio.equals("listainforme")) {
+
+            }else
+            if (inicio != null && inicio.equals("continuarinf")) {
+
+            }else
+            if (inicio != null && inicio.equals("nav_reubicetiq")) {
+
+            } else {
+                //descargasIniciales();
+                pedirCorrecciones(0, Constantes.ETAPAACTUAL);
+
+            }
+            actulizarMenuSegunEtapa();
             IntentFilter filter = new IntentFilter();
             filter.addAction(SubirFotoService.ACTION_UPLOAD_IMG);
 
@@ -251,11 +227,11 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
             Log.d(TAG, "***** indice " + Constantes.CLAVEUSUARIO);
             // ... después de NavigationUI.setupWithNavController(navigationView, navController);
 
-            navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
+          /*  navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
                 @Override
                 public boolean onNavigationItemSelected(@NonNull MenuItem item) {
                     int id = item.getItemId();
-
+                    Log.i(TAG, "menu " + id);
                     if (id == R.id.nav_sel_planta||id==R.id.nav_listar||id==R.id.nav_notificaciongen||id==R.id.nav_rescorretiq||id==R.id.nav_rescorremp||id==R.id.nav_rescorrenv) {
                         // Configuramos las opciones para limpiar el fragmento anterior
                         // 1. Configuramos opciones para que CUALQUIER destino se limpie y recargue
@@ -289,30 +265,9 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
                     drawer.closeDrawer(GravityCompat.START);
                     return true;
                 }
-            });
-
-            if (Constantes.CLAVEUSUARIO.equals("")) {
-                graph.setStartDestination(R.id.nav_configurar);
+            });*/
 
 
-
-            } else if (inicio != null && inicio.equals("listainforme")) {
-
-                graph.setStartDestination(R.id.nav_listar);
-            }
-            if (inicio != null && inicio.equals("continuarinf")) {
-
-                graph.setStartDestination(R.id.nav_listarvisitas);
-            }
-            if (inicio != null && inicio.equals("nav_reubicetiq")) {
-
-                graph.setStartDestination(R.id.nav_reubicetiq);
-            } else {
-                //descargasIniciales();
-                pedirCorrecciones(0, Constantes.ETAPAACTUAL);
-                graph.setStartDestination(R.id.nav_home);
-            }
-            navController.setGraph(graph);
             MenuItem itemTutoriales =(MenuItem) navigationView.getMenu().findItem(R.id.nav_tutoriales);
           if(itemTutoriales!=null)
               itemTutoriales.setVisible(true);
@@ -321,30 +276,6 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
           //  itemTutoriales.setVisible(true);
          //  Log.e(TAG, "menu " + itemTutoriales.getTitle());
             //pongo canceladas x etapa
-            if (Constantes.ETAPAACTUAL == 1) {
-                gallery = (TextView) MenuItemCompat.getActionView(navigationView.getMenu().
-                        findItem(R.id.nav_notificaciongen));
-            }
-            if (Constantes.ETAPAACTUAL == 2) {
-                gallery = (TextView) MenuItemCompat.getActionView(navigationView.getMenu().
-                        findItem(R.id.nav_notificaciongen));
-            }
-            if (Constantes.ETAPAACTUAL == 3) {
-                gallery = (TextView) MenuItemCompat.getActionView(navigationView.getMenu().
-                        findItem(R.id.nav_notificaciongen));
-            }
-            if (Constantes.ETAPAACTUAL == 4) {
-                gallery = (TextView) MenuItemCompat.getActionView(navigationView.getMenu().
-                        findItem(R.id.nav_notificaciongen));
-            }
-            if (Constantes.ETAPAACTUAL == 5) {
-                gallery = (TextView) MenuItemCompat.getActionView(navigationView.getMenu().
-                        findItem(R.id.nav_notificaciongen));
-            }
-            if (Constantes.ETAPAACTUAL == 6) {
-                gallery = (TextView) MenuItemCompat.getActionView(navigationView.getMenu().
-                        findItem(R.id.nav_notificaciongen));
-            }
 
             actualizarNotificaciones();
             revisarCiudades();
@@ -376,6 +307,7 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
          //elimino todos los procesos que se hayan iniciado primera version
             WorkManager
                     .getInstance(this).cancelAllWorkByTag("comprassync_worker2");
+
 
         }catch(Exception ex){
 
@@ -632,15 +564,16 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
 
 
     private void initializeCountDrawer(){
-
+        TextView menuItem = (TextView) MenuItemCompat.getActionView(navigationView.getMenu().
+                findItem(R.id.nav_notificaciongen));
         totCancel=new MutableLiveData<>();
         totMuestraAdic=new MutableLiveData<>();
         contarCorrecc();
         notificacionesGenerales();
-        if(gallery!=null) {
-            gallery.setGravity(Gravity.CENTER_VERTICAL);
-            gallery.setTypeface(null, Typeface.BOLD);
-            gallery.setTextColor(Color.RED);
+        if(menuItem!=null) {
+            menuItem.setGravity(Gravity.CENTER_VERTICAL);
+            menuItem.setTypeface(null, Typeface.BOLD);
+            menuItem.setTextColor(Color.RED);
             //  gallery.setTextSize(15);
             int totalnotif = 0;
 
@@ -667,7 +600,7 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
                                         public void onChanged(Integer totma) {
                                             int totalnotif = totcor + totcan + totma +valor;
                                             Log.i(TAG,"poniendo total notificaciones");
-                                            gallery.setText(totalnotif + "");
+                                            menuItem.setText(totalnotif + "");
                                             totMuestraAdic.removeObservers(NavigationDrawerActivity.this);
                                         }
                                     });
@@ -1010,6 +943,88 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
                 // Cierra el drawer por si acaso
                 drawer.closeDrawer(GravityCompat.START);
             }
+        }
+    }
+
+    private void actulizarMenuSegunEtapa(){
+        if (navigationView == null || navController == null) return;
+
+        //cargo el menu lateral de acuerdo a la etapa
+        if (Constantes.ETAPAACTUAL == 1) {
+            navigationView.getMenu().clear();
+
+            navigationView.inflateMenu(R.menu.activity_main_drawerprep);
+            View header = navigationView.getHeaderView(0);
+            header.setBackgroundResource(R.drawable.side_nav_barpre);
+            TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
+            mNameTextView.setText(R.string.preparacion);
+            NavigationUI.setupWithNavController(navigationView, navController);
+
+        }
+        if (Constantes.ETAPAACTUAL == 2) {
+            navigationView.getMenu().clear();
+
+            navigationView.inflateMenu(R.menu.activity_main_drawer);
+
+            View header = navigationView.getHeaderView(0);
+            header.setBackgroundResource(R.drawable.side_nav_bar);
+            TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
+            mNameTextView.setText(R.string.compra);
+            NavigationUI.setupWithNavController(navigationView, navController);
+
+        }
+        if (Constantes.ETAPAACTUAL == 3) {
+            navigationView.getMenu().clear();
+
+            navigationView.inflateMenu(R.menu.activity_main_draweretiq);
+            View header = navigationView.getHeaderView(0);
+            header.setBackgroundResource(R.drawable.side_nav_bareti);
+            TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
+            mNameTextView.setText(R.string.etiquetado);
+            NavigationUI.setupWithNavController(navigationView, navController);
+
+
+        }
+        if (Constantes.ETAPAACTUAL == 4) {
+            navigationView.getMenu().clear();
+
+            navigationView.inflateMenu(R.menu.activity_main_draweremp);
+//            navigationView.getMenu().setGroupVisible(R.id.HelpGroup,false);
+            //navigationView.getMenu().setGroupVisible(R.id.SetupGroup,false);
+
+            View header = navigationView.getHeaderView(0);
+            header.setBackgroundResource(R.drawable.side_nav_baremp);
+            TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
+            mNameTextView.setTextColor(Color.BLACK);
+            mNameTextView.setText(R.string.empaque);
+            NavigationUI.setupWithNavController(navigationView, navController);
+
+        }
+        if (Constantes.ETAPAACTUAL == 5) {
+            navigationView.getMenu().clear();
+
+            navigationView.inflateMenu(R.menu.activity_main_drawerenv);
+//
+            View header = navigationView.getHeaderView(0);
+            header.setBackgroundResource(R.drawable.side_nav_barenv);
+            TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
+            mNameTextView.setTextColor(Color.BLACK);
+            mNameTextView.setText(R.string.envio);
+            NavigationUI.setupWithNavController(navigationView, navController);
+
+        }
+        if (Constantes.ETAPAACTUAL == 6) {
+            navigationView.getMenu().clear();
+
+            navigationView.inflateMenu(R.menu.activity_main_drawergas);
+//
+            View header = navigationView.getHeaderView(0);
+            header.setBackgroundResource(R.drawable.side_nav_bargas);
+            TextView mNameTextView = header.findViewById(R.id.txthmmodulo);
+            mNameTextView.setTextColor(Color.BLACK);
+            mNameTextView.setText(R.string.gastos);
+            NavigationUI.setupWithNavController(navigationView, navController);
+
         }
     }
 
