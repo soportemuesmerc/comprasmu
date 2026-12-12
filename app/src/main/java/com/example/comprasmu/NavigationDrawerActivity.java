@@ -207,6 +207,7 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
                     .build();
             NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
             NavigationUI.setupWithNavController(navigationView, navController);
+
             //  navigationView.setNavigationItemSelectedListener(this);
             if (Constantes.CLAVEUSUARIO.equals("")) {
 
@@ -265,7 +266,25 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
                     return true;
                 }
             });*/
+            navigationView.setNavigationItemSelectedListener(item -> {
+                int id = item.getItemId();
 
+                // Esto limpia la pila de CUALQUIER opción del menú antes de entrar
+                NavOptions navOptions = new NavOptions.Builder()
+                        .setPopUpTo(id, true)
+                        .setLaunchSingleTop(false)
+                        .build();
+
+                try {
+                    navController.navigate(id, null, navOptions);
+                } catch (Exception e) {
+                    // Por si el ID no existe en el grafo (ej. un botón de Logout)
+                    NavigationUI.onNavDestinationSelected(item, navController);
+                }
+
+                drawer.closeDrawer(GravityCompat.START);
+                return true;
+            });
 
             MenuItem itemTutoriales =(MenuItem) navigationView.getMenu().findItem(R.id.nav_tutoriales);
           if(itemTutoriales!=null)
@@ -274,7 +293,7 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
           //      itemTutoriales.setVisible(true);
           //  itemTutoriales.setVisible(true);
          //  Log.e(TAG, "menu " + itemTutoriales.getTitle());
-            //pongo canceladas x etapa
+
             if (inicio != null && inicio.equals("listainforme")) {
                 NavOptions navOptions = new NavOptions.Builder()
                         .setPopUpTo(R.id.nav_listar, true) // Busca el ID seleccionado en la pila y lo elimina antes de entrar
