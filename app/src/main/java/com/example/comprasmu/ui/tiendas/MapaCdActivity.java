@@ -348,7 +348,8 @@ GoogleMap.OnInfoWindowClickListener,
             public void onClick(View view) {
                 mensajetienda.setVisibility(View.GONE);
                 circleNuevaTienda.remove();
-                btnvatienda.setEnabled(true);
+
+                btnvatienda.setEnabled(puedoComprar);
 
             }
         });
@@ -880,7 +881,7 @@ GoogleMap.OnInfoWindowClickListener,
         else
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultLocation, 4));
         Log.e(TAG, "viendoRecorrido" + viendoRecorrido);
-        if(!viendoRecorrido)
+        if(!viendoRecorrido&&puedoComprar)
             btnvatienda.setEnabled(true);
     }
 
@@ -1437,7 +1438,7 @@ GoogleMap.OnInfoWindowClickListener,
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(japon2,10));
         else
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultLocation, 4));
-        if(!viendoRecorrido)
+        if(!viendoRecorrido&&puedoComprar)
             btnvatienda.setEnabled(true);
     }
 
