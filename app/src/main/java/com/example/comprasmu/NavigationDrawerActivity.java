@@ -268,17 +268,29 @@ public class NavigationDrawerActivity extends AppCompatActivity implements Navig
             });*/
             navigationView.setNavigationItemSelectedListener(item -> {
                 int id = item.getItemId();
+                int startDestinationId = navController.getGraph().getStartDestination();
 
-                // Esto limpia la pila de CUALQUIER opción del menú antes de entrar
+                // 2. Configuramos las opciones de navegación
                 NavOptions navOptions = new NavOptions.Builder()
-                        .setPopUpTo(id, true)
-                        .setLaunchSingleTop(false)
+                        // En lugar de R.id.mobile_navigation, usamos el destino inicial.
+                        // inclusive = true para que incluso el home se recree si es necesario.
+                        .setPopUpTo(startDestinationId, false)
+                        .setLaunchSingleTop(true)
+                        .setRestoreState(false)
                         .build();
 
                 try {
+                    // 3. Si el usuario hace clic en el destino donde ya está,
+                    // solo cerramos el drawer para evitar transacciones innecesarias
+                    if (navController.getCurrentDestination() != null &&
+                            navController.getCurrentDestination().getId() == id) {
+                        drawer.closeDrawer(GravityCompat.START);
+                        return true;
+                    }
+
                     navController.navigate(id, null, navOptions);
                 } catch (Exception e) {
-                    // Por si el ID no existe en el grafo (ej. un botón de Logout)
+                    // Fallback para IDs que no están en el grafo (como Logout)
                     NavigationUI.onNavDestinationSelected(item, navController);
                 }
 
