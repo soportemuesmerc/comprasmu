@@ -249,5 +249,9 @@ public  class InfEtapaDetRepoImpl extends BaseRepository<InformeEtapaDet> {
     public InformeEtapaDet findxNumMuestra(int id, int nummuestra) {
         return dao.findxNummuestra(id, nummuestra);
     }
+    public List<InformeEtapaDet> listaCajasEtiqxId(int idInforme,int etapa) {
+        return dao.getDetEtiqxInf(etapa,idInforme);
+
+    }
 }
 
