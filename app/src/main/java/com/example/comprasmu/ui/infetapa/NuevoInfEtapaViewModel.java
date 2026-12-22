@@ -7,7 +7,12 @@ import androidx.lifecycle.AndroidViewModel;
 
 import com.example.comprasmu.data.modelos.InformeEtapaDet;
 
+import com.example.comprasmu.data.modelos.ListaCompra;
 import com.example.comprasmu.data.repositories.InfEtapaDetRepoImpl;
+import com.example.comprasmu.data.repositories.ListaCompraRepositoryImpl;
+import com.example.comprasmu.utils.Constantes;
+
+import java.util.List;
 
 
 public class NuevoInfEtapaViewModel extends AndroidViewModel {
@@ -25,5 +30,10 @@ public class NuevoInfEtapaViewModel extends AndroidViewModel {
         return infDetRepo.getUltimonocan(idinf,etapa);
     }
 
+    public List<ListaCompra> getAllByCiudadClienteEtaSim( ListaCompraRepositoryImpl repository,String ciudadSel, int clienteSel, int etapa){
 
+        return repository.getAllByIndiceCiudadClienteSim(Constantes.INDICEACTUAL,ciudadSel,clienteSel,etapa);
+
+
+    }
 }
