@@ -282,4 +282,10 @@ public class InfEtapaRepositoryImpl extends BaseRepository<InformeEtapa> {
 
 
     }
+
+    public InformeEtapa getUltimoInformexCiudad(String indice,int etapa, String ciudad, int clientesId) {
+        InformeEtapa lista=icDao.getUltimoInformexCiudad(indice,etapa, ciudad, clientesId);
+
+        return lista;
+    }
 }

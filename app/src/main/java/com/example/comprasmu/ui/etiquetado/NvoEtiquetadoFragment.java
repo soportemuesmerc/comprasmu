@@ -41,12 +41,15 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.comprasmu.NavigationDrawerActivity;
 import com.example.comprasmu.R;
+import com.example.comprasmu.data.ComprasDataBase;
+import com.example.comprasmu.data.dao.ListaCompraDao;
 import com.example.comprasmu.data.modelos.DescripcionGenerica;
 import com.example.comprasmu.data.modelos.ImagenDetalle;
 import com.example.comprasmu.data.modelos.InformeEtapa;
 import com.example.comprasmu.data.modelos.InformeEtapaDet;
 import com.example.comprasmu.data.modelos.ListaCompra;
 import com.example.comprasmu.data.remote.ListaCompraResponse;
+import com.example.comprasmu.data.repositories.ListaCompraRepositoryImpl;
 import com.example.comprasmu.ui.RevisarFotoActivity;
 import com.example.comprasmu.ui.infetapa.NuevoInfEtapaActivity;
 import com.example.comprasmu.ui.infetapa.NuevoInfEtapaViewModel;
@@ -123,7 +126,7 @@ public class NvoEtiquetadoFragment extends Fragment {
     int etapa=3;
     private LoadingAlert alert;
     private LiveData<ListaCompraResponse> listaCompraResponse;
-
+    ListaCompraRepositoryImpl lcrepository;
     public NvoEtiquetadoFragment() {
 
     }
@@ -209,6 +212,8 @@ public class NvoEtiquetadoFragment extends Fragment {
                 this.isEdicion = getArguments().getBoolean(ARG_ESEDI);
                 Log.d(TAG,"is edicion "+isEdicion);
             }
+            ListaCompraDao listaCompraDao= ComprasDataBase.getInstance(getContext()).getListaCompraDao();
+            lcrepository=ListaCompraRepositoryImpl.getInstance(listaCompraDao);
             contmuestra = 1;
             contmuint = 1;
             cajaini = 1;
@@ -343,7 +348,9 @@ public class NvoEtiquetadoFragment extends Fragment {
                         mViewModel.variasClientes = false;
                         clienteSel = listacomp.get(0).getClientesId();
                         clienteNombreSel = listacomp.get(0).getClienteNombre();
-                        totmuestras = mViewModel.getTotalMuestrasxCliXcd(clienteSel, Constantes.CIUDADTRABAJO);
+                        //si es segundo informe por reactivacion
+
+
                         //veo si ya tengo un informe
                         InformeEtapa primero = mViewModel.tieneInforme(3, Constantes.CIUDADTRABAJO, clienteSel);
                         if (primero != null && primero.getEstatus() == 2) {
@@ -352,6 +359,13 @@ public class NvoEtiquetadoFragment extends Fragment {
                             InformeEtapaDet ultima = mViewModel.getUltimaMuestraEtiq(primero.getId());
                             if (ultima != null)
                                 contmuestra = 1;
+                            //calculo total de muestras
+                            totmuestras = mViewModel.getTotalMuestrasxCliXcd(clienteSel, Constantes.CIUDADTRABAJO);
+                            totmuestras=totmuestras-primero.getTotal_muestras();
+                        }else
+                        {
+                            totmuestras = mViewModel.getTotalMuestrasxCliXcd(clienteSel, Constantes.CIUDADTRABAJO);
+
                         }
 
                         InformeEtapa informetemp = new InformeEtapa();
@@ -372,7 +386,25 @@ public class NvoEtiquetadoFragment extends Fragment {
                 mViewModel.preguntaAct = 3;
                 if (listaClientes != null && listaClientes.size() > 0)
                     cargarPlantas(listaClientes, infomeEdit.getClientesId() + "");
-                 totmuestras = mViewModel.getTotalMuestrasxCliXcd(infomeEdit.getClientesId(), Constantes.CIUDADTRABAJO);
+
+                //busco la lista de compra y si es reactivacion
+                List<ListaCompra> listaCompraSel=niviewModel.getAllByCiudadClienteEtaSim(lcrepository,Constantes.CIUDADTRABAJO,infomeEdit.getClientesId(),3);
+                for (ListaCompra listaCompraAct: listaCompraSel
+                     ) {
+
+                    if (listaCompraAct.getLis_reactivado() == null || listaCompraAct.getLis_reactivado() != 4) //si no es reactivacion despues de envio
+                    {
+                        //busco el informe anterior
+                        InformeEtapa primero = mViewModel.tieneInforme(3, Constantes.CIUDADTRABAJO, clienteSel);
+                        if (primero != null && primero.getEstatus() == 2) {
+                            issegundoinf = true;
+                            totmuestras = mViewModel.getTotalMuestrasxCliXcd(clienteSel, Constantes.CIUDADTRABAJO);
+                            totmuestras = totmuestras - primero.getTotal_muestras();
+                        }
+                    }
+                }
+                if(!issegundoinf)
+                    totmuestras = mViewModel.getTotalMuestrasxCliXcd(infomeEdit.getClientesId(), Constantes.CIUDADTRABAJO);
                 infomeEdit.setTotal_muestras(totmuestras);
 
                 ((NuevoInfEtapaActivity) getActivity()).actualizarBarraEtiq(infomeEdit);

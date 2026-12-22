@@ -165,4 +165,10 @@ public abstract class InformeEtapaDetDao extends  BaseDao<InformeEtapaDet> {
 
   @Query("DELETE FROM informe_etapa_det where informeEtapaId=:informe")
   public  abstract void deleteByInforme2(int informe);
+
+  @Query("SELECT informe_etapa_det.id, informeEtapaId, informe_etapa_det.etapa, informe_etapa_det.estatusSync,ruta_foto,qr," +
+          " count(informe_etapa_det.id) as num_muestra,descripcionId, descripcion, num_caja, informe_etapa_det.estatus FROM informe_etapa_det " +
+          "inner join informe_etapa on informe_etapa.id=informeEtapaId " +
+          "where   informeEtapaId=:idInforme and  (informe_etapa_det.estatus is null or informe_etapa_det.estatus>0) and descripcionId=11 group by num_caja order by num_caja")
+  public abstract List<InformeEtapaDet> getDetEtiqxId(int idInforme);
 }
