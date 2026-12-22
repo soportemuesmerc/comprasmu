@@ -126,7 +126,7 @@ public class NvoEmpaqueFragment extends Fragment {
     private LoadingAlert alert;
     Bundle datosRecuperados;
     private LiveData<ListaCompraResponse> listaCompraResponse;
-
+    InformeEtapa informeEtiq;
     public NvoEmpaqueFragment() {
 
     }
@@ -292,6 +292,7 @@ public class NvoEmpaqueFragment extends Fragment {
                     if (isEdicion) {
 
                         InformeEtapa informeEtapa=mViewModel.getInformexId(informeSel);
+                        informeEtiq=mViewModel.getUltimoInformexCd(Constantes.CIUDADTRABAJO,clienteId,Constantes.INDICEACTUAL,3);
 
                         mViewModel.setNvoinforme(informeEtapa);
                         clienteId=informeEtapa.getClientesId();
@@ -305,7 +306,8 @@ public class NvoEmpaqueFragment extends Fragment {
                             Log.e(TAG, "no deberia entrar aqui");
                         } else {
                             //busco la lista de cajas
-                            mViewModel.getCajasEtiqCdCli(Constantes.CIUDADTRABAJO,clienteId,Constantes.INDICEACTUAL);
+                            if(informeEtiq!=null)
+                                mViewModel.getCajasEtiqCdCli(informeEtiq.getId());
                             mViewModel.cajaAct.consCaja = ultimares.getNum_caja();
                             mViewModel.cajaAct.numMuestras= ultimares.getNum_muestra();
                             mViewModel.cajaAct.numCaja=ultimares.getNum_caja();
@@ -446,7 +448,10 @@ public class NvoEmpaqueFragment extends Fragment {
                     mViewModel.setNvoinforme(informetemp);
                     informetemp.setCiudadNombre(Constantes.CIUDADTRABAJO);
                     //busco total de muestras y cajas
-                    mViewModel.getCajasEtiqCdCli(ciudadInf,clienteId,Constantes.INDICEACTUAL);
+                    // buscar primero el ultimo informe de etiquetado y de acuerdo a ese busca las cajas
+                    InformeEtapa informeEtiq=mViewModel.getUltimoInformexCd(Constantes.CIUDADTRABAJO,clienteId,Constantes.INDICEACTUAL,3);
+                    if(informeEtiq!=null)
+                        mViewModel.getCajasEtiqCdCli(informeEtiq.getId());
                     mViewModel.totCajasEmp=mViewModel.resumenEtiq.size();
                     if (mViewModel.totCajasEmp>0)
                         mViewModel.cajaAct=mViewModel.resumenEtiq.get(0);
@@ -685,9 +690,9 @@ public class NvoEmpaqueFragment extends Fragment {
                 mViewModel.setNvoinforme(informetemp);
                 Log.d(TAG,"clientesel"+clienteId);
                 //busco total de muestras y cajas
-
-                mViewModel.getCajasEtiqCdCli(Constantes.CIUDADTRABAJO,clienteId,Constantes.INDICEACTUAL);
-              if(mViewModel.resumenEtiq!=null) {
+                if(informeEtiq!=null)
+                 mViewModel.getCajasEtiqCdCli(informeEtiq.getId());
+                if(mViewModel.resumenEtiq!=null) {
                   mViewModel.totCajasEmp = mViewModel.resumenEtiq.size();
 
                   mViewModel.cajaAct = mViewModel.resumenEtiq.get(0);
