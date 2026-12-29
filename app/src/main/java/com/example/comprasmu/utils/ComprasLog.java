@@ -13,6 +13,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 
+import java.io.PrintWriter;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
@@ -85,6 +86,25 @@ public class ComprasLog {
             e.printStackTrace();
         } catch (IOException e) {
             e.printStackTrace();
+        }
+
+
+    }
+
+    public void escribirStackTrace(Exception error) {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yy HH:mm:ss");
+
+        try (FileWriter fw = new FileWriter(fichero, true); // 'true' para añadir al final (append)
+             BufferedWriter bw = new BufferedWriter(fw);
+             PrintWriter out = new PrintWriter(bw)) {
+
+            out.println(sdf.format(new Date()) + ":");
+            error.printStackTrace(out); // Escribe el stacktrace directamente al archivo
+
+        }catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException ioException) {
+            ioException.printStackTrace();
         }
 
 

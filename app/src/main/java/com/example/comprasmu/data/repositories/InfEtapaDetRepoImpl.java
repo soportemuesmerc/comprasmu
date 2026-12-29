@@ -8,6 +8,7 @@ import com.example.comprasmu.data.ComprasDataBase;
 import com.example.comprasmu.data.dao.InformeEtapaDetDao;
 import com.example.comprasmu.data.modelos.ImagenDetalle;
 import com.example.comprasmu.data.modelos.InformeEtapaDet;
+import com.example.comprasmu.utils.ComprasLog;
 
 import java.util.List;
 
@@ -109,6 +110,15 @@ public  class InfEtapaDetRepoImpl extends BaseRepository<InformeEtapaDet> {
 
     @Override
     public long insert(InformeEtapaDet object) {
+        ComprasLog comprasLog = ComprasLog.getSingleton();
+        try {
+
+            comprasLog.info("InfEtapaDetRepoImpl", "insertar", "id:" + object.getId() + "idet:" + object.getInformeEtapaId());
+
+        }catch (Exception e){
+            comprasLog.escribirStackTrace( e);
+
+        }
         return dao.insert(object);
     }
 
