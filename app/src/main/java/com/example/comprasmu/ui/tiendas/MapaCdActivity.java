@@ -133,6 +133,7 @@ GoogleMap.OnInfoWindowClickListener,
     // Keys for storing activity state.
     private static final String KEY_CAMERA_POSITION = "camera_position";
     private static final String KEY_LOCATION = "location";
+    public final static String ARG_CONSULTA = "comprasmu.map.cons"; //para saber si es solo de consulta
 
     private int cliente;
     private int plantaId;
@@ -152,6 +153,7 @@ GoogleMap.OnInfoWindowClickListener,
     Button botonRecorrido;
     private Toolbar myChildToolbar;
     private boolean puedoComprar;
+    int mapaCons;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -254,6 +256,11 @@ GoogleMap.OnInfoWindowClickListener,
 
         cargarCatalogos();
         botonRecorrido=findViewById(R.id.btnmcdtemp);
+        mapaCons = getIntent().getIntExtra(ARG_CONSULTA, 0);
+        if(mapaCons==1){
+            //solo consulta el recorrido
+            puedoComprar=false;
+        }
         //  cargarIndices();
         Button btnbuscar=findViewById(R.id.btnmcdbuscar);
         btnbuscar.setOnClickListener(new View.OnClickListener() {
@@ -262,8 +269,13 @@ GoogleMap.OnInfoWindowClickListener,
                 DescripcionGenerica plantasel=(DescripcionGenerica)spplantas.getSelectedItem();
                 viendoRecorrido=false;
                 //reviso si puede comprar
-                puedeComprar(plantasel.getId());
-                btnvatienda.setEnabled(puedoComprar);
+                if(mapaCons==1){
+                    //solo consulta el recorrido
+                    puedoComprar=false;
+                }else {
+                    puedeComprar(plantasel.getId());
+                    btnvatienda.setEnabled(puedoComprar);
+                }
                 botonRecorrido.setSelected(false);
                 if(plantasel!=null) {
                     plantaId = plantasel.id;
@@ -348,8 +360,12 @@ GoogleMap.OnInfoWindowClickListener,
             public void onClick(View view) {
                 mensajetienda.setVisibility(View.GONE);
                 circleNuevaTienda.remove();
-
+                if(mapaCons==1){
+                    //solo consulta el recorrido
+                    puedoComprar=false;
+                }
                 btnvatienda.setEnabled(puedoComprar);
+
 
             }
         });
@@ -881,6 +897,10 @@ GoogleMap.OnInfoWindowClickListener,
         else
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultLocation, 4));
         Log.e(TAG, "viendoRecorrido" + viendoRecorrido);
+        if(mapaCons==1){
+            //solo consulta el recorrido
+            puedoComprar=false;
+        }
         if(!viendoRecorrido&&puedoComprar)
             btnvatienda.setEnabled(true);
     }
@@ -958,8 +978,13 @@ GoogleMap.OnInfoWindowClickListener,
                         planta= plantasel.id;
                         buscarTiendas(planta);
                     }
-            //reviso si puede comprar
-            puedeComprar(planta);
+            if(mapaCons==1){
+                //solo consulta el recorrido
+                puedoComprar=false;
+            }else {
+                //reviso si puede comprar
+                puedeComprar(planta);
+            }
             btnvatienda.setEnabled(puedoComprar);
 
 
@@ -1065,6 +1090,10 @@ GoogleMap.OnInfoWindowClickListener,
     public void onInfoWindowClick(@NonNull Marker marker) {
         //reviso si hay mas clientes si no no tiene caso
         Tienda tienda=(Tienda)marker.getTag();
+        if(mapaCons==1){
+            //solo consulta el recorrido
+            puedoComprar=false;
+        }
         if(viendoRecorrido||!puedoComprar){
             return;
         }
@@ -1438,6 +1467,10 @@ GoogleMap.OnInfoWindowClickListener,
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(japon2,10));
         else
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultLocation, 4));
+        if(mapaCons==1){
+            //solo consulta el recorrido
+            puedoComprar=false;
+        }
         if(!viendoRecorrido&&puedoComprar)
             btnvatienda.setEnabled(true);
     }

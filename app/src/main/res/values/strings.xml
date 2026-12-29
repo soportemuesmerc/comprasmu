@@ -404,5 +404,6 @@
     <string name="seleccione_causa">SELECCIONE LA CAUSA</string>
     <string name="version_app">1.0.76</string>
     <string name="recorrido">RECORRIDO</string>
+    <string name="menu_ver_recorrido">Ver recorrido</string>
 
 </resources>

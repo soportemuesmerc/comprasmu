@@ -48,6 +48,10 @@
             android:icon="@drawable/ic_baseline_check_24"
             android:title="@string/menu_rescorreccion" />
         <item
+            android:id="@+id/nav_recorrido"
+            android:icon="@drawable/baseline_map_24"
+            android:title="@string/menu_ver_recorrido" />
+        <item
             android:id="@+id/nav_tutoriales"
             android:icon="@drawable/ic_baseline_help_outline_24"
             android:title="@string/menu_tutoriales"

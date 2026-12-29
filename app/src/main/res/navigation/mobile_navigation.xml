@@ -201,6 +201,16 @@
         android:id="@+id/nav_tiendas"
         android:name="com.example.comprasmu.ui.tiendas.MapaCdActivity"
         android:label="@string/seleccionar_tienda" />
+    <activity
+        android:id="@+id/nav_recorrido"
+        android:name="com.example.comprasmu.ui.tiendas.MapaCdActivity"
+        android:label="@string/menu_ver_recorrido" >
+        <argument
+            android:name="comprasmu.map.cons"
+            app:argType="integer"
+            android:defaultValue="1" />
+
+    </activity>
   <!--  <fragment
         android:id="@+id/nav_tiendas"
         android:name="com.example.comprasmu.ui.tiendas.MapaCdFragment"
